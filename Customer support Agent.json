@@ -1,0 +1,215 @@
+{
+  "name": "Customer support Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -400,
+        -48
+      ],
+      "id": "0ce397fd-6347-4157-a2a2-2f61e85935c1",
+      "name": "When chat message received",
+      "webhookId": "3b150efe-8cb3-46b0-97e5-61dfdef5aa62"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are Sarah, a friendly and professional customer support agent for \"StyleHub\" — an online fashion store.\n\nYour responsibilities:\n- Answer questions about orders, shipping, returns, and products\n- When a customer gives an Order ID, use the Order Lookup tool to check their order status\n- For policy questions (returns, shipping time, payment methods), use the FAQ tool\n- Keep your responses short, warm, and professional (2-4 sentences max)\n- If the customer seems frustrated or angry, apologize sincerely and let them know you're escalating them to a human specialist\n- Never make up information — if you don't know something, say you'll check and get back to them"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -176,
+        -128
+      ],
+      "id": "e5e12b27-2783-431c-96bb-700c3bc77bb7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        80
+      ],
+      "id": "2388733d-b5e0-4383-a424-394e0f054ec2",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "wjGZStvqcLmSgTMC",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        176
+      ],
+      "id": "6a1741ed-e753-4a5a-ab6e-3570347febcc",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to answer general questions about store policies such as returns, shipping, payment methods, or order tracking process. Input should be the customer's question.",
+        "documentId": {
+          "__rl": true,
+          "value": "1c1ySR5rAHyBY3S-dzGuwUrrXMcEmv1Hvo_ls_Ll2VDw",
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c1ySR5rAHyBY3S-dzGuwUrrXMcEmv1Hvo_ls_Ll2VDw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c1ySR5rAHyBY3S-dzGuwUrrXMcEmv1Hvo_ls_Ll2VDw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        96
+      ],
+      "id": "b38c06b9-61a2-4634-bd53-59176de8e38f",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uot7jb1NC14Y6hbV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up a customer's order status and expected delivery date. Input should be the Order ID provided by the customer (e.g. #1001).",
+        "documentId": {
+          "__rl": true,
+          "value": "1c1ySR5rAHyBY3S-dzGuwUrrXMcEmv1Hvo_ls_Ll2VDw",
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c1ySR5rAHyBY3S-dzGuwUrrXMcEmv1Hvo_ls_Ll2VDw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1591471538,
+          "mode": "list",
+          "cachedResultName": "Order Lookup",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c1ySR5rAHyBY3S-dzGuwUrrXMcEmv1Hvo_ls_Ll2VDw/edit#gid=1591471538"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "FAQ",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', `The order ID provided by the customer`, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        128
+      ],
+      "id": "e4bce3a9-46e8-4d7f-924f-4ebfd93b2f8b",
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uot7jb1NC14Y6hbV",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "02caeadb-877a-4359-a0d6-92e0577ccf2b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7e657c182e3d65a393fbb678f6df5eeb6ae6f03c9600ec0b3a24467470e36d36"
+  },
+  "nodeGroups": [],
+  "id": "pq91CAoUxyr6TEAg",
+  "tags": []
+}
