@@ -37,8 +37,6 @@ This agent can be adapted to:
 - Any data source (Shopify, Airtable, custom APIs, CRMs)
 - Any communication channel (WhatsApp, Instagram, website chat)
 
-![Workflow Screenshot](workflow-screenshot.png)
-
 ## Contact
 
 Interested in a custom AI agent for your business? Reach out via [LinkedIn](your-linkedin-url) or [email](your-email).
